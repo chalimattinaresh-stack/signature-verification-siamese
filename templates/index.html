@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signature Verification Using Image Analysis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <main class="page-shell">
+        <section class="hero">
+            <div class="hero-copy">
+                <p class="eyebrow">DIP + CV + Similarity Intelligence</p>
+                <h1>Signature Verification Using Image Analysis</h1>
+                <p class="hero-text">
+                    Upload a reference signature and a test signature to analyze stroke structure,
+                    contour geometry, and image-level similarity. The system returns a verification
+                    verdict, similarity percentage, and a transparent processing summary.
+                </p>
+            </div>
+            <div class="hero-card">
+                <div class="hero-metric">
+                    <span>Pipeline</span>
+                    <strong>Preprocess → Extract → Compare</strong>
+                </div>
+                <div class="hero-metric">
+                    <span>Output</span>
+                    <strong>Genuine / Forged + Similarity</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h2>Upload Signatures</h2>
+                <p>Supported formats: PNG, JPG, JPEG, BMP, TIF, TIFF</p>
+            </div>
+
+            {% if error %}
+            <div class="alert error">{{ error }}</div>
+            {% endif %}
+
+            <form id="verification-form" method="post" enctype="multipart/form-data" class="upload-grid">
+                <label class="upload-box" for="reference_signature">
+                    <span class="upload-title">Reference Signature</span>
+                    <span class="upload-subtitle">Original signature for comparison</span>
+                    <input type="file" id="reference_signature" name="reference_signature" accept="image/*" required>
+                    <img id="reference_preview" class="preview hidden" alt="Reference preview">
+                </label>
+
+                <label class="upload-box" for="test_signature">
+                    <span class="upload-title">Test Signature / Document</span>
+                    <span class="upload-subtitle">Signature to verify against the reference</span>
+                    <input type="file" id="test_signature" name="test_signature" accept="image/*" required>
+                    <img id="test_preview" class="preview hidden" alt="Test preview">
+                </label>
+
+                <div class="actions">
+                    <button type="submit" class="primary-btn">Verify Signature</button>
+                </div>
+            </form>
+        </section>
+
+        {% if result %}
+        <section class="results-grid">
+            <article class="panel">
+                <div class="panel-header">
+                    <h2>Verification Result</h2>
+                    <p>Automated signature comparison summary</p>
+                </div>
+                <div class="verdict {{ result.verdict_class }}">
+                    <span class="verdict-label">Result</span>
+                    <strong>{{ result.decision }}</strong>
+                </div>
+                <div class="score-row">
+                    <div>
+                        <span>Similarity</span>
+                        <strong>{{ result.similarity_percentage }}%</strong>
+                    </div>
+                    <div>
+                        <span>Decision Threshold</span>
+                        <strong>{{ result.threshold_percentage }}%</strong>
+                    </div>
+                    <div>
+                        <span>Confidence</span>
+                        <strong>{{ result.confidence_percentage }}%</strong>
+                    </div>
+                </div>
+                <p class="summary">{{ result.summary }}</p>
+            </article>
+
+            <article class="panel">
+                <div class="panel-header">
+                    <h2>Uploaded Images</h2>
+                    <p>Reference and test signatures used for verification</p>
+                </div>
+                <div class="image-compare">
+                    <figure>
+                        <img src="{{ result.reference_image }}" alt="Reference signature">
+                        <figcaption>Reference Signature</figcaption>
+                    </figure>
+                    <figure>
+                        <img src="{{ result.test_image }}" alt="Test signature">
+                        <figcaption>Test Signature</figcaption>
+                    </figure>
+                </div>
+            </article>
+
+            <article class="panel">
+                <div class="panel-header">
+                    <h2>Feature Breakdown</h2>
+                    <p>Similarity scores from the analysis pipeline</p>
+                </div>
+                <div class="metric-list">
+                    {% for metric in result.feature_breakdown %}
+                    <div class="metric-card">
+                        <span>{{ metric.label }}</span>
+                        <strong>{{ metric.value }}%</strong>
+                    </div>
+                    {% endfor %}
+                </div>
+            </article>
+
+            <article class="panel">
+                <div class="panel-header">
+                    <h2>Course Application Mapping</h2>
+                    <p>How the system applies DIP, CV, and ANN concepts</p>
+                </div>
+                <ul class="pipeline-list">
+                    {% for step in result.pipeline %}
+                    <li>{{ step }}</li>
+                    {% endfor %}
+                </ul>
+            </article>
+        </section>
+        {% endif %}
+    </main>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

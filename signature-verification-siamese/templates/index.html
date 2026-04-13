@@ -1,0 +1,106 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signature Verification Using Siamese CNN</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Abril+Fatface&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <main class="shell">
+        <section class="hero">
+            <div class="hero-copy">
+                <p class="eyebrow">Deep Learning Signature Verification</p>
+                <h1>Siamese CNN Signature Verification Project</h1>
+                <p>
+                    This standalone Flask application is built for a trained Siamese convolutional neural network.
+                    It compares a reference signature and a test signature, then predicts whether the pair is genuine
+                    or forged using a learned embedding space.
+                </p>
+            </div>
+            <div class="hero-card">
+                <div><span>Model</span><strong>Siamese CNN</strong></div>
+                <div><span>Training Input</span><strong>Genuine + Forged Pairs</strong></div>
+                <div><span>Inference Output</span><strong>Probability + Cosine Match</strong></div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h2>Upload Signature Pair</h2>
+                <p>Use a trained model in <code>models/siamese_signature_model.pt</code> for real predictions.</p>
+            </div>
+
+            {% if error %}
+            <div class="alert error">{{ error }}</div>
+            {% endif %}
+
+            {% if warning %}
+            <div class="alert warning">{{ warning }}</div>
+            {% endif %}
+
+            <form method="post" enctype="multipart/form-data" class="upload-grid">
+                <label class="upload-box" for="reference_signature">
+                    <span class="upload-title">Reference Signature</span>
+                    <span class="upload-subtitle">Known genuine sample from the signer</span>
+                    <input type="file" id="reference_signature" name="reference_signature" accept="image/*" required>
+                    <img id="reference_preview" class="preview hidden" alt="Reference preview">
+                </label>
+
+                <label class="upload-box" for="test_signature">
+                    <span class="upload-title">Test Signature</span>
+                    <span class="upload-subtitle">Signature to compare against the reference</span>
+                    <input type="file" id="test_signature" name="test_signature" accept="image/*" required>
+                    <img id="test_preview" class="preview hidden" alt="Test preview">
+                </label>
+
+                <div class="actions">
+                    <button type="submit" class="primary-btn">Run Siamese Verification</button>
+                </div>
+            </form>
+        </section>
+
+        {% if result %}
+        <section class="results">
+            <article class="panel">
+                <div class="panel-header">
+                    <h2>Prediction Result</h2>
+                    <p>{{ result.model_status }}</p>
+                </div>
+                <div class="verdict {{ result.verdict_class }}">
+                    <span>Decision</span>
+                    <strong>{{ result.decision }}</strong>
+                </div>
+                <div class="metrics">
+                    <div class="metric-card"><span>Match Probability</span><strong>{{ result.similarity_percentage }}%</strong></div>
+                    <div class="metric-card"><span>Cosine Similarity</span><strong>{{ result.cosine_percentage }}%</strong></div>
+                    <div class="metric-card"><span>Threshold</span><strong>{{ result.threshold_percentage }}%</strong></div>
+                </div>
+                <p class="summary">{{ result.summary }}</p>
+            </article>
+
+            <article class="panel">
+                <div class="panel-header">
+                    <h2>Compared Images</h2>
+                    <p>Pair submitted to the Siamese network</p>
+                </div>
+                <div class="images">
+                    <figure>
+                        <img src="{{ result.reference_image }}" alt="Reference signature">
+                        <figcaption>Reference</figcaption>
+                    </figure>
+                    <figure>
+                        <img src="{{ result.test_image }}" alt="Test signature">
+                        <figcaption>Test</figcaption>
+                    </figure>
+                </div>
+            </article>
+        </section>
+        {% endif %}
+    </main>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
